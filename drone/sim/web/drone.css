@@ -1,0 +1,19 @@
+/* Additions to lib/figure.css for the drone page: 3D axes with tick labels, plots plus FPV on the right. */
+#main { grid-template-columns: 270px minmax(0, 1fr) 380px; }
+#right { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
+#right.no-fpv { grid-template-rows: minmax(0, 1fr); }
+#label3d { position: absolute; inset: 0; pointer-events: none; font: 11px Helvetica, Arial, sans-serif; color: #262626; }
+#label3d span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+#label3d .nama { font-size: 12px; }
+#fpv_panel { margin: 0; background: #fff; border: 1px solid var(--line); }
+#fpv_panel figcaption { padding: 3px 6px; font: bold 10px Helvetica, Arial, sans-serif; color: #262626; border-bottom: 1px solid #e6e6e6; }
+#fpv_panel .box { border: 0; aspect-ratio: 4 / 3; }
+dl.keys { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 4px 0; }
+dl.keys dt { text-align: right; }
+dl.keys dd { margin: 0; color: var(--muted); }
+@media (max-width: 1000px) {
+  #anim { height: 58vh; }
+  #right { order: 2; grid-template-rows: 300px auto; }
+  #right.no-fpv { grid-template-rows: 300px; }
+  #fpv_panel { max-width: 420px; }
+}

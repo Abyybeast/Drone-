@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "drone")(type "KiCad")(uri "${KIPRJMOD}/drone.pretty")(options "")(descr "Footprint proyek: pad solder J1-J5 (fix_solderpads.py)"))
+)

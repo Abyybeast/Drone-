@@ -1,0 +1,140 @@
+{
+ "units": "m",
+ "courses": [
+  {
+   "id": 1,
+   "name": "Hover box: hold 0.5-1.2 m within 0.5 m of the start for 8 s, then land",
+   "room": {
+    "ukuran": [
+     6.0,
+     6.0,
+     3.0
+    ],
+    "r_drone": 0.06,
+    "gerbang": []
+   },
+   "box": {
+    "zmin": 0.5,
+    "zmax": 1.2,
+    "r": 0.5,
+    "hold": 8.0
+   }
+  },
+  {
+   "id": 2,
+   "name": "Project practice room: 3 gates 0.6 m (live/dunia.py), then land",
+   "room": {
+    "ukuran": [
+     6.0,
+     6.0,
+     3.0
+    ],
+    "r_drone": 0.06,
+    "gerbang": [
+     {
+      "pusat": [
+       1.5,
+       0.0,
+       1.0
+      ],
+      "arah": "x",
+      "lebar": 0.6,
+      "tinggi": 0.6,
+      "r_tiang": 0.02
+     },
+     {
+      "pusat": [
+       0.0,
+       1.5,
+       0.8
+      ],
+      "arah": "y",
+      "lebar": 0.6,
+      "tinggi": 0.6,
+      "r_tiang": 0.02
+     },
+     {
+      "pusat": [
+       -1.5,
+       -1.0,
+       1.2
+      ],
+      "arah": "x",
+      "lebar": 0.6,
+      "tinggi": 0.6,
+      "r_tiang": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "name": "Slalom: 5 gates 0.40 m in order, then land",
+   "room": {
+    "ukuran": [
+     6.0,
+     6.0,
+     3.0
+    ],
+    "r_drone": 0.06,
+    "gerbang": [
+     {
+      "pusat": [
+       1.0,
+       0.0,
+       0.6
+      ],
+      "arah": "x",
+      "lebar": 0.4,
+      "tinggi": 0.4,
+      "r_tiang": 0.015
+     },
+     {
+      "pusat": [
+       2.0,
+       0.9,
+       0.9
+      ],
+      "arah": "x",
+      "lebar": 0.4,
+      "tinggi": 0.4,
+      "r_tiang": 0.015
+     },
+     {
+      "pusat": [
+       1.0,
+       1.8,
+       1.1
+      ],
+      "arah": "x",
+      "lebar": 0.4,
+      "tinggi": 0.4,
+      "r_tiang": 0.015
+     },
+     {
+      "pusat": [
+       -0.5,
+       1.8,
+       0.8
+      ],
+      "arah": "x",
+      "lebar": 0.4,
+      "tinggi": 0.4,
+      "r_tiang": 0.015
+     },
+     {
+      "pusat": [
+       -1.5,
+       0.6,
+       0.6
+      ],
+      "arah": "y",
+      "lebar": 0.4,
+      "tinggi": 0.4,
+      "r_tiang": 0.015
+     }
+    ]
+   }
+  }
+ ]
+}

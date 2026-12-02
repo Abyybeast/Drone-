@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight replay</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="tampilan">
+  <header id="judul">
+    <b>Flight replay</b>
+    <span>ESP32-S3 whoop FC, 65 mm · ESP-Drone firmware 9d5a4f8</span>
+    <span id="info"></span>
+  </header>
+  <nav id="toolbar">
+    <div id="replay_bar"></div>
+    <span class="pisah"></span>
+    <label>Camera <select id="kamera"><option value="ikut">chase</option><option value="view3">view(3)</option><option value="orbit">orbit (drag)</option></select></label>
+    <span class="pisah"></span>
+    <label><input type="checkbox" id="hantu" checked> estimated attitude</label>
+    <label><input type="checkbox" id="panah" checked> thrust arrows</label>
+    <label><input type="checkbox" id="jejak" checked> trail</label>
+    <label><input type="checkbox" id="fpv_toggle" checked> FPV</label>
+  </nav>
+  <main id="isi" class="tanpa_panel">
+    <section id="ax3d" class="kotak">
+      <canvas id="kanvas"></canvas>
+      <div id="label3d"></div>
+    </section>
+    <section id="kanan">
+      <div class="kotak"><canvas id="graf"></canvas></div>
+      <figure id="fpv_panel">
+        <figcaption id="fpv_judul">FPV camera</figcaption>
+        <div class="kotak"><canvas id="fpv"></canvas></div>
+      </figure>
+    </section>
+  </main>
+  <footer id="hud"></footer>
+</div>
+<script id="rekaman" type="application/json">/*__DATA__*/</script>
+<script>/*__THREE__*/</script>
+<script>/*__ORBIT__*/</script>
+<script>/*__UTIL__*/</script>
+<script>/*__SCENE__*/</script>
+<script>/*__HUD__*/</script>
+<script>/*__GRAF__*/</script>
+<script>/*__REPLAY__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

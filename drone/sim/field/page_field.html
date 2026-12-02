@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Field test: ESP32-S3 whoop</title>
+<style>
+  :root { --line: #262626; --soft: #c8c8c8; --blue: #0072bd; --red: #a2142f; --win: #f0f0f0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; color: #1f1f1f; font: 13px/1.35 Helvetica, Arial, sans-serif; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #label3d { position: fixed; inset: 0; pointer-events: none; font: 11px Helvetica, Arial, sans-serif; }
+  #label3d span { position: absolute; left: 0; top: 0; } #label3d .nama { font-weight: bold; }
+  .panel { background: #fff; border: 1px solid var(--line); }
+  button { font: inherit; background: #fff; border: 1px solid #7a7a7a; border-radius: 2px; padding: 6px 10px; cursor: pointer; min-height: 32px; touch-action: manipulation; }
+  button:hover { background: #e5f1fb; border-color: var(--blue); }
+  button.primary { background: var(--blue); color: #fff; border-color: #005a96; }
+  button.stop { background: var(--red); color: #fff; border-color: #7a0f22; font-weight: bold; }
+  body.fpvFull #fpv { left: 0; top: 46px; width: 100vw; height: calc(100vh - 104px); border: 0; z-index: 3; }
+  #top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,0.94); border-bottom: 1px solid var(--soft); }
+  #top .name { font-weight: bold; white-space: nowrap; } #msg { flex: 1; min-width: 0; text-align: center; color: #b35c00; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bar { display: flex; gap: 6px; flex-wrap: nowrap; }
+  #hud { contain: strict; overflow: hidden; box-sizing: border-box; position: fixed; left: 8px; top: 54px; padding: 6px 8px; width: 230px; font-variant-numeric: tabular-nums; display: none; z-index: 4; }
+  #hud .t { font-weight: bold; margin-bottom: 3px; } #hud .aid { color: #b35c00; font-size: 11px; margin-top: 4px; }
+  #hud table { border-collapse: collapse; width: 100%; } #hud td { padding: 0 4px 0 0; white-space: nowrap; } #hud td.v { text-align: right; }
+  #fpv { position: fixed; right: 8px; top: 54px; width: 240px; height: 180px; border: 1px solid var(--line); background: #fff; display: none; z-index: 4; }
+  #bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: none; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,0.94); border-top: 1px solid var(--soft); }
+  #help { flex: 1; min-width: 0; font-size: 12px; color: #333; }
+  #hold { display: flex; gap: 6px; }
+  #hold button { min-height: 44px; min-width: 64px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  @media (max-width: 760px) {
+    #top .name { display: none; } #bar button { padding: 6px 7px; font-size: 12px; }
+    #hud { width: auto; font-size: 11px; top: 52px; padding: 4px 6px; } #hud .t { display: none; }
+    #fpv { width: 150px; height: 112px; top: 52px; }
+    #bottom { flex-direction: column; align-items: stretch; } #hold { display: grid; grid-template-columns: repeat(3, 1fr); } #hold button { min-width: 0; }
+  }
+  .ov { position: fixed; inset: 0; background: rgba(240,240,240,0.92); display: none; align-items: flex-start; justify-content: center; overflow: auto; padding: 16px 8px; z-index: 20; }
+  .ov > .panel { padding: 14px 16px; max-width: 880px; width: 100%; }
+  h1 { font-size: 17px; margin: 0 0 6px; } h2 { font-size: 14px; margin: 14px 0 6px; border-bottom: 1px solid var(--soft); padding-bottom: 2px; }
+  .small { font-size: 12px; color: #444; } .src { font-size: 11px; color: #555; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+  select, input { font: inherit; padding: 5px; width: 100%; border: 1px solid #7a7a7a; border-radius: 2px; background: #fff; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 12px; } table.t th, table.t td { border: 1px solid var(--soft); padding: 3px 5px; text-align: left; vertical-align: top; }
+  table.t th { background: var(--win); }
+  .ok { color: #2e7d32; } .marginal { color: #b35c00; font-weight: bold; } .fail { color: #c00000; font-weight: bold; } .nc { color: #666; }
+  /* phone controller: cockpit (tilt) and sticks (Mode 2) */
+  #pad { position: fixed; inset: 0; height: 100dvh; z-index: 50; background: #e9e9e9; display: none; flex-direction: column; gap: 6px;
+    padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
+  #padTop { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; flex: none; }
+  #padTop #pStat { flex: 1; min-width: 80px; font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #padTop button { min-height: 36px; padding: 4px 9px; } #padLink { display: flex; gap: 4px; } #padLink input { width: 72px; font-size: 17px; padding: 3px; }
+  .seg { display: inline-flex; } .seg button { border-radius: 0; } .seg button.on { background: #262626; color: #fff; border-color: #262626; }
+  #cockpit, #sticks { flex: 1 1 auto; min-height: 0; display: grid; gap: 6px; }
+  #cockpit { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  #sticks { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); display: none; }
+  .lever, .stk, .grip, .instBox { min-height: 0; min-width: 0; }
+  .lever { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 11px; padding-top: 8px; } .lab { font: bold 11px Helvetica, Arial, sans-serif; text-align: center; white-space: nowrap; }
+  .lvTrack { position: relative; background: #fff; border: 2px solid #000; border-radius: 4px; min-height: 0;
+    background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(10% - 1px), #d0d0d0 calc(10% - 1px), #d0d0d0 10%); }
+  #thrFill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0,114,189,0.30); }
+  #thrHandle { position: absolute; left: -4px; right: -4px; height: 16px; bottom: 0; margin-bottom: -8px; background: #262626; border-radius: 3px; }
+  .hoverTick { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #b35c00; display: none; }
+  .hoverTick span { position: absolute; right: 2px; top: -14px; font-size: 10px; color: #b35c00; font-weight: bold; }
+  .instBox { position: relative; background: #1b1b1b; border: 2px solid #000; border-radius: 6px; overflow: hidden; }
+  .instBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .grip { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 5px; }
+  #moveBox { min-height: 0; overflow: hidden; border: 2px solid #000; border-radius: 6px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; font-size: 13px; padding: 4px; }
+  #moveBox b { font-size: 17px; } #moveBox.on { background: #cfe8ff; border-color: #0072bd; }
+  .opts { display: flex; gap: 5px; } .opts button { flex: 1; min-height: 38px; padding: 4px; font-size: 13px; }
+  .stk { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 3px; }
+  .pad2 { position: relative; min-height: 0; background: #fff; border: 2px solid #000; border-radius: 6px;
+    background-image: linear-gradient(#e6e6e6 1px, transparent 1px), linear-gradient(90deg, #e6e6e6 1px, transparent 1px); background-size: 25% 25%; }
+  .pad2::before, .pad2::after { content: ""; position: absolute; background: #9a9a9a; }
+  .pad2::before { left: 0; right: 0; top: 50%; height: 1px; } .pad2::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .knob { position: absolute; z-index: 1; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; left: 50%; top: 50%; background: rgba(0,114,189,0.35); border: 2px solid #0072bd; }
+  #stL .knob { top: 100%; }
+  .hoverLine { position: absolute; left: 0; right: 0; border-top: 2px dashed #b35c00; display: none; }
+  @media (orientation: portrait) {
+    #cockpit { grid-template-columns: 60px minmax(0, 1fr); grid-template-rows: minmax(0, 0.9fr) minmax(0, 1fr); } #cockpit .grip { grid-column: 1 / 3; }
+    #cockpit .lever { grid-row: 1; }
+    #sticks { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 0.8fr) minmax(0, 1fr); } #sticks .instBox { grid-column: 1 / 3; grid-row: 1; }
+  }
+  @media (orientation: landscape) and (max-height: 430px) {
+    #pad { gap: 4px; } #padTop button { min-height: 32px; padding: 2px 8px; font-size: 13px; } .opts button { min-height: 32px; font-size: 12px; }
+    #moveBox b { font-size: 15px; } #moveBox { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="label3d"></div>
+<canvas id="fpv"></canvas>
+<div id="top"><span class="name">Field test: ESP32-S3 whoop</span><span id="msg"></span>
+  <div id="bar"><button id="bCam">Camera: chase</button><button id="bFpv">FPV</button><button id="bPre">Preflight</button><button id="bMenu">Menu</button><button id="bStop" class="stop">STOP</button></div></div>
+<div id="hud" class="panel"></div>
+<div id="bottom"><div id="help"></div>
+  <div id="hold"><button id="bTake" class="primary">Take off</button><button id="bLand">Land</button><button data-h="up">Up</button><button data-h="down">Down</button><button data-h="tl">Turn L</button><button data-h="tr">Turn R</button></div></div>
+
+<div id="menu" class="ov"><div class="panel">
+  <h1>Field test: ESP32-S3 whoop (D:\drone)</h1>
+  <div class="small">Your board, frame and ESP-Drone firmware as the project files describe them. Physics and firmware are <b>sim/web/drone_model.js</b> (contract-tested against the Python simulator). Nothing is tuned: what the files say decides how it flies.</div>
+  <div class="row" style="margin-top:10px">
+    <label>Project variant<br><select id="selVar"></select></label>
+    <label>Course<br><select id="selCourse"></select></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label>Control help<br><select id="selAid">
+      <option value="hold">Height hold: throttle sets the height (training aid, the real drone has no height sensor)</option>
+      <option value="none">None: you hold the height with the throttle, as on the real ESP-Drone</option></select></label>
+    <div class="small" style="align-self:end">Height hold only helps your thumb. The motors, battery and firmware stay the same, so a weak design still sinks.</div>
+  </div>
+  <h2>Preflight gate</h2>
+  <div id="gateSum"></div>
+  <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap"><button id="bStart" class="primary">Start</button><button id="bPre2">Full preflight table</button></div>
+  <h2>Phone as controller (tilt like a DJI motion controller)</h2>
+  <div class="small" id="phoneHow"></div>
+  <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap"><button id="bPair">Pair a phone to this screen</button><button id="bPadMode">Use this device as the controller</button></div>
+  <div id="pairInfo" class="small" style="margin-top:6px"></div>
+  <h2>Controls</h2>
+  <table class="t">
+    <tr><th>Action</th><th>Keyboard</th><th>Touch on this screen</th><th>Phone controller</th></tr>
+    <tr><td>Take off, land</td><td>T, L</td><td colspan="2">Take off, Land buttons</td></tr>
+    <tr><td>Height (with height hold) or throttle (without)</td><td>U / J, PageUp / PageDown, mouse wheel</td><td>Up / Down buttons, two-finger drag up or down</td><td>Left lever (cockpit) or left stick (sticks)</td></tr>
+    <tr><td>Move</td><td>Arrows: 10 deg (Shift: 21 deg)</td><td>Drag one finger</td><td>Hold STEER and tilt the phone, or the right stick</td></tr>
+    <tr><td>Turn</td><td>Q / E, Insert / Delete</td><td>Turn L / R, two-finger drag sideways</td><td>Turn L / R, or the left stick sideways</td></tr>
+    <tr><td>Stop motors, restart, camera</td><td>Esc or Space, R, C (V: FPV)</td><td colspan="2">STOP, Menu, Camera</td></tr>
+  </table>
+  <div class="src" style="margin-top:6px">Stick limits 30 deg, 200 deg/s, thrust 0..60000 (ESP-Drone app, live/kendali.py). The firmware starts the motors only after the throttle has been at 0 once. If commands stop, it levels the drone after 0.5 s and stops the motors after 2 s.</div>
+</div></div>
+
+<div id="pre" class="ov"><div class="panel"><h1>Preflight gate</h1><div id="preBody"></div><div style="margin-top:10px"><button id="bPreClose">Close</button></div></div></div>
+<div id="deb" class="ov"><div class="panel"><h1 id="debTitle">Debrief</h1><div id="debBody"></div>
+  <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap"><button id="bRestart" class="primary">Restart</button><button id="bDebMenu">Menu</button></div></div></div>
+
+<div id="pad">
+  <div id="padTop"><span id="pStat">not linked</span>
+    <span id="padLink"><input id="pCode" inputmode="numeric" maxlength="4" placeholder="code"><button id="pGo" class="primary">Connect</button></span>
+    <span class="seg"><button id="mCock" class="on">Cockpit</button><button id="mStick">Sticks</button></span>
+    <button id="pTake" class="primary">Take off</button><button id="pLand">Land</button><button id="pStop" class="stop">STOP</button><button id="pExit">Exit</button></div>
+  <div id="cockpit">
+    <div class="lever"><div class="lvTrack" id="thrBox"><div id="thrFill"></div><div class="hoverTick" id="hoverTick"><span>hover</span></div><div id="thrHandle"></div></div><div class="lab"><span id="lvName">THR</span> <b id="thrTxt">0 %</b></div></div>
+    <div class="instBox"><canvas id="inst"></canvas></div>
+    <div class="grip">
+      <div id="moveBox"><b>HOLD TO FLY</b><span id="tiltHelp">tilt forward to go, tilt sideways to turn</span><span id="tiltRead" class="small"></span><span class="small" id="pSens"></span></div>
+      <div class="opts"><button data-p="sl">&#9664; Slide</button><button data-p="sr">Slide &#9654;</button></div>
+      <div class="opts"><button id="pTurnMode">Tilt: turns</button><button id="pSensBtn">Sensitivity: high</button></div>
+    </div>
+  </div>
+  <div id="sticks">
+    <div class="stk"><div class="pad2" id="stL"><div class="knob"></div><div class="hoverLine" id="hoverLine"></div></div><div class="lab" id="stLName">THROTTLE / TURN</div></div>
+    <div class="instBox"><canvas id="inst2"></canvas></div>
+    <div class="stk"><div class="pad2" id="stR"><div class="knob"></div></div><div class="lab">FORWARD / SIDEWAYS</div></div>
+  </div>
+</div>
+
+<script>/*__RELAY__*/</script>
+<script>/*__THREE__*/</script>
+<script>/*__ORBIT__*/</script>
+<script>/*__UTIL__*/</script>
+<script>/*__SCENE__*/</script>
+<script>/*__MODEL__*/</script>
+<script>/*__GATE__*/</script>
+<script>window.DRONE_DATA = /*__DATA__*/; window.COURSES = /*__COURSES__*/;</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

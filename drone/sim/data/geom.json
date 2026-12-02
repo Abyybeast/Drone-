@@ -1,0 +1,31 @@
+{
+ "fc_z": 2.8,
+ "fc_top": 3.8,
+ "plate_t": 1.2,
+ "prop_z": 8.49176,
+ "prop_d": 31,
+ "duct_h": 11.0918,
+ "motor_top": 5.89176,
+ "motor_len": 16,
+ "motor_d": 7,
+ "mo": 22.981,
+ "batt": [
+  12,
+  45,
+  7
+ ],
+ "batt_top": -1.4,
+ "batt_bot": -8.4,
+ "batt_y": 0,
+ "tray_t": 1.2,
+ "cam_x": 2.5,
+ "cam_y": 10.5,
+ "cam_z": 12.0883,
+ "cam_tilt": 20,
+ "cam_w": 14.8,
+ "cam_h": 12.5,
+ "cam_d": 14,
+ "cam_lens_d": 8,
+ "cam_lens_l": 3,
+ "_sumber_sha256": "908bdba53e3c58ced8a0054be63ccb8705c3679a71fdce2dadc9be3684218ae3"
+}

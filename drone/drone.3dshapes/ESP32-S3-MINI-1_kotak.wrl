@@ -1,0 +1,4 @@
+#VRML V2.0 utf8
+# Model kotak sederhana buatan drone FC (kosmetik, untuk 3D viewer). Ukuran dari datasheet.
+Transform { translation 0.00000 0.00000 0.15748 children [ Shape { appearance Appearance { material Material { diffuseColor 0.080 0.220 0.280 specularColor 0.3 0.3 0.3 shininess 0.3 } } geometry Box { size 6.06299 8.07087 0.31496 } } ] }
+Transform { translation 0.00000 -1.17126 0.62992 children [ Shape { appearance Appearance { material Material { diffuseColor 0.780 0.780 0.800 specularColor 0.3 0.3 0.3 shininess 0.3 } } geometry Box { size 5.51181 5.33465 0.62992 } } ] }

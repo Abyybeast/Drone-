@@ -1,0 +1,9 @@
+# CONTOH, ganti dengan hasil ukur, lalu simpan sebagai data/ukur_motor.csv.
+# Satu motor + prop dipasang terbalik di atas timbangan dapur (dorong ke bawah menekan timbangan).
+# Naikkan duty bertahap (misalnya 0.3, 0.5, 0.7, 0.9, 1.0) di beberapa tegangan baterai.
+# tegangan = tegangan baterai saat diukur (V), duty = 0..1, gram = angka timbangan,
+# arus = A dari baterai (opsional; amperemeter di kabel baterai, bukan di kabel motor).
+tegangan,duty,gram,arus
+4.0,0.5,3.5,0.15
+4.0,0.8,8.0,0.48
+4.0,1.0,11.5,0.85

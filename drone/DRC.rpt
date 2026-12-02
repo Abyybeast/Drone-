@@ -1,0 +1,29 @@
+** Drc report for drone_fc.kicad_pcb **
+** Created on 2026-11-29T12:10:02+0800 **
+
+** Found 5 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(85,5000 mm, 112,0000 mm): Segment on Edge.Cuts
+    @(87,0000 mm, 95,3000 mm): Segment of J6 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(85,5000 mm, 112,0000 mm): Segment on Edge.Cuts
+    @(87,0000 mm, 104,7000 mm): Segment of J6 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(88,0000 mm, 85,5000 mm): Segment on Edge.Cuts
+    @(94,7000 mm, 101,3500 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(88,0000 mm, 85,5000 mm): Segment on Edge.Cuts
+    @(110,3000 mm, 80,6500 mm): Segment of U1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(91,2000 mm, 98,8600 mm): Segment of D5 on B.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

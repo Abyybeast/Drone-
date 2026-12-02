@@ -1,0 +1,140 @@
+(footprint "SolderPad_Motor_J2"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Pad solder kabel motor brushed, pengganti konektor (opsi C 2026-11-28). Dibuat oleh fix_solderpads.py")
+	(tags "solder pad wire")
+	(property "Reference" "J2"
+		(at 0 -3.1 0)
+		(layer "F.SilkS")
+		(uuid "8ad2d0d1-5370-41bf-b6b5-0df3f611b8df")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "MOTOR1"
+		(at 0 4.2 0)
+		(layer "F.Fab")
+		(uuid "dbba5786-6b63-427e-ba74-413bee9cb988")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "64e31e4f-eef1-4f07-b991-ac26d810e434")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "85d76450-9572-49de-935b-5484df303ff8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "- (pad solder, tanpa konektor)"
+		(at 0 0 180)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d1c552c8-79af-4e76-8642-328affbd7754")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Catatan" "Kabel motor disolder; '+' = VBAT"
+		(at 0 0 180)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3100a00e-842d-4465-97bd-a9429d67688d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(fp_rect
+		(start -0.125 -2)
+		(end -1.124999 0.625)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "424540c9-cdce-4ea5-8a76-b2ccff88a241")
+	)
+	(fp_rect
+		(start 1.825 -2.575)
+		(end 0.300001 0.224999)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "2082d2c8-22d6-45bc-89e1-011bd08aff3a")
+	)
+	(fp_rect
+		(start 1.725 -2.475)
+		(end -1.025 0.525)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "72daa0da-fc3d-4425-8d8a-af96e670b6aa")
+	)
+	(fp_text user "+"
+		(at -1.585714 -0.409961 0)
+		(layer "F.SilkS")
+		(uuid "ec78b654-ca90-4e2e-bb1e-e717b9330cbf")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -0.624999 -0.6875)
+		(size 0.799999 2.424999)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.25)
+		(uuid "4297dc1d-1b9f-4616-bb43-2b5cfafa6167")
+	)
+	(pad "2" smd roundrect
+		(at 1.062501 -1.175)
+		(size 1.325 2.599999)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.25)
+		(uuid "0b1d6afc-fa14-4ec5-844c-b1f2a8d8ec53")
+	)
+	(embedded_fonts no)
+)

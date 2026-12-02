@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Phone remote</title>
+<style>
+  :root { --win: #f0f0f0; --garis: #c8c8c8; --teks: #1f1f1f; --redup: #5f5f5f; --biru: #0072bd; --warn: #b35c00; --bad: #c00000; }
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; touch-action: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--win); color: var(--teks); font: 13px/1.3 "Segoe UI", system-ui, sans-serif; }
+  #tampilan { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto 1fr; }
+  #atas { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #fff; border-bottom: 1px solid var(--garis); }
+  #status { font-variant-numeric: tabular-nums; }
+  #status .warn { color: var(--warn); } #status .bad { color: var(--bad); font-weight: 600; }
+  #nol { font: inherit; font-weight: 600; color: #fff; background: var(--bad); border: 1px solid #8f0000; border-radius: 3px; padding: 8px 14px; }
+  #catatan { padding: 3px 10px; color: var(--redup); font-size: 11px; border-bottom: 1px solid var(--garis); }
+  #area { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+  .stik { display: grid; grid-template-rows: auto 1fr; gap: 3px; }
+  .stik .judul { font: bold 11px Helvetica, Arial, sans-serif; }
+  .pad { position: relative; background: #fff; border: 1px solid #262626;
+    background-image: linear-gradient(#e6e6e6 1px, transparent 1px), linear-gradient(90deg, #e6e6e6 1px, transparent 1px);
+    background-size: 25% 25%; background-position: -1px -1px; }
+  .pad::before, .pad::after { content: ""; position: absolute; background: #9a9a9a; }
+  .pad::before { left: 0; right: 0; top: 50%; height: 1px; }
+  .pad::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .knob { position: absolute; z-index: 1; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; left: 50%; top: 50%;
+    background: rgba(0, 114, 189, 0.25); border: 2px solid var(--biru); }
+</style>
+</head>
+<body>
+<div id="tampilan">
+  <div id="atas"><div id="status">connecting...</div><button id="nol">Throttle 0</button></div>
+  <div id="catatan"></div>
+  <div id="area">
+    <div class="stik"><span class="judul">throttle ↕ (stays put), yaw ↔</span><div class="pad" id="kiri"><div class="knob"></div></div></div>
+    <div class="stik"><span class="judul">pitch ↕, roll ↔ (springs to center)</span><div class="pad" id="kanan"><div class="knob"></div></div></div>
+  </div>
+</div>
+<script src="/static/js/util.js"></script>
+<script>
+(function () {
+  "use strict";
+  const clamp = SimUtil.clamp;
+  const stik = { roll: 0, pitch: 0, yaw: 0, throttle: 0 };
+  const aktif = { kiri: false, kanan: false };
+  let ws = null;
+
+  function joystick(el, nama) {
+    const knob = el.querySelector(".knob");
+    let id = null;
+    function posisi(x, y) {
+      const r = el.getBoundingClientRect();
+      const nx = clamp(((x - r.left) / r.width) * 2 - 1, -1, 1), ny = clamp(1 - ((y - r.top) / r.height) * 2, -1, 1);
+      if (nama === "kiri") { stik.yaw = SimUtil.deadzone(nx, 0.08); stik.throttle = (ny + 1) / 2; }
+      else { stik.roll = SimUtil.deadzone(nx, 0.08); stik.pitch = SimUtil.deadzone(ny, 0.08); }
+      gambar();
+    }
+    function lepas() {
+      aktif[nama] = false; id = null;
+      if (nama === "kiri") stik.yaw = 0; else { stik.roll = 0; stik.pitch = 0; }
+      gambar();
+    }
+    function gambar() {
+      const x = nama === "kiri" ? stik.yaw : stik.roll, y = nama === "kiri" ? stik.throttle * 2 - 1 : stik.pitch;
+      knob.style.left = `${50 + x * 45}%`; knob.style.top = `${50 - y * 45}%`;
+    }
+    el.addEventListener("pointerdown", (e) => { id = e.pointerId; aktif[nama] = true; el.setPointerCapture(id); posisi(e.clientX, e.clientY); });
+    el.addEventListener("pointermove", (e) => { if (e.pointerId === id) posisi(e.clientX, e.clientY); });
+    el.addEventListener("pointerup", lepas);
+    el.addEventListener("pointercancel", lepas);
+    gambar();
+    return gambar;
+  }
+
+  const gambarKiri = joystick(document.getElementById("kiri"), "kiri");
+  joystick(document.getElementById("kanan"), "kanan");
+  document.getElementById("nol").addEventListener("click", () => { stik.throttle = 0; gambarKiri(); kirim(true); });
+
+  function kirim(paksa) {
+    if (!ws || ws.readyState !== 1) return;
+    if (paksa || aktif.kiri || aktif.kanan || stik.throttle > 0) ws.send(JSON.stringify({ type: "input", stik, sumber: "hp" }));
+  }
+  setInterval(kirim, 20);
+
+  function hubungkan() {
+    ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    ws.onmessage = (ev) => {
+      const s = JSON.parse(ev.data);
+      if (s.type !== "state") return;
+      const wd = s.watchdog === "normal" ? "" : ` · <span class="warn">watchdog: ${s.watchdog === "mati" ? "motors off" : "leveling"}</span>`;
+      document.getElementById("status").innerHTML =
+        `${s.v_bus.toFixed(2)} V · z = ${s.pos[2].toFixed(2)} m · input ${s.sumber === "hp" ? "phone" : s.sumber || "-"}${wd}` +
+        (s.jatuh ? ` · <span class="bad">${SimUtil.teksJatuh(s.alasan_jatuh)}</span>` : "");
+      document.getElementById("catatan").textContent = s.banner.join(" · ");
+    };
+    ws.onclose = () => { document.getElementById("status").textContent = "disconnected, retrying"; setTimeout(hubungkan, 1500); };
+  }
+  hubungkan();
+})();
+</script>
+</body>
+</html>

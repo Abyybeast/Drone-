@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight simulator</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="fig">
+  <header id="title">
+    <b>Flight simulator</b>
+    <span>ESP32-S3 whoop FC, 65 mm · ESP-Drone firmware 9d5a4f8 · 6-DOF plant, RK4 at 1 kHz, running in this page</span>
+  </header>
+  <nav id="toolbar">
+    <button id="pause" title="P">❚❚ Pause</button>
+    <button id="reset" title="R">↺ Reset</button>
+    <label>Speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option><option value="0.1">0.1×</option></select></label>
+    <span class="sep"></span>
+    <label>Camera <select id="camera"><option value="ikut">chase</option><option value="view3">view(3)</option><option value="orbit">orbit (drag)</option></select></label>
+    <span class="sep"></span>
+    <button id="csv" title="100 Hz log since the last reset, one column per signal">Export CSV</button>
+  </nav>
+  <main id="main">
+    <aside id="panel">
+      <fieldset>
+        <legend>Disturbances</legend>
+        <div class="row"><select id="gust_dir" title="direction the gust blows toward, world frame"><option value="0">toward +x</option><option value="90">toward +y</option><option value="180">toward −x</option><option value="270">toward −y</option></select><button id="gust">Gust 3 m/s</button></div>
+        <div class="row buttons"><button id="imp_roll">Roll impulse</button><button id="imp_pitch">Pitch impulse</button></div>
+        <div class="prow"><label for="wind_x">Steady wind x</label><input type="text" inputmode="decimal" id="wind_x" value="0"><span class="unit">m/s</span></div>
+        <div class="prow"><label for="wind_y">Steady wind y</label><input type="text" inputmode="decimal" id="wind_y" value="0"><span class="unit">m/s</span></div>
+        <div class="prow"><label for="turb">Turbulence σ</label><input type="text" inputmode="decimal" id="turb" value="0"><span class="unit">m/s</span></div>
+      </fieldset>
+      <fieldset>
+        <legend>Model</legend>
+        <div class="row">Motors <select id="motors"><option value="tw2">scaled to T/W 2.0</option><option value="raw">placeholder numbers</option></select></div>
+        <div class="row">Weak motor <select id="weak"><option value="">none</option><option value="0">M1 at 90%</option><option value="1">M2 at 90%</option><option value="2">M3 at 90%</option><option value="3">M4 at 90%</option></select></div>
+        <div class="row">Battery <select id="battery"><option value="fixed">fixed 3.8 V</option><option value="draining">draining, 300 mAh</option></select></div>
+        <div class="row"><label for="batcomp">Battery compensation</label><input type="checkbox" id="batcomp"></div>
+        <div class="row">IMU remap <select id="remap" title="U3 sits on the bottom side of the PCB"><option value="pcb">matches PCB</option><option value="stock">stock ESP-Drone</option></select></div>
+        <div class="row"><label for="camera_on">FPV camera mounted (3.6 g)</label><input type="checkbox" id="camera_on" checked></div>
+        <div class="row"><label for="noise">IMU noise</label><input type="checkbox" id="noise" checked></div>
+      </fieldset>
+      <fieldset>
+        <legend>Training</legend>
+        <div class="row"><label for="assist">Altitude assist</label><input type="checkbox" id="assist"></div>
+        <div class="note">Throttle sets a target height (0–2.5 m) held by the simulator. ESP-Drone firmware has no such mode.</div>
+      </fieldset>
+      <div id="params"></div>
+      <fieldset>
+        <legend>Display</legend>
+        <div class="row"><label for="ghost" title="attitude from the firmware's Mahony estimator">Estimated attitude (blue ghost)</label><input type="checkbox" id="ghost" checked></div>
+        <div class="row"><label for="arrows">Thrust arrow per motor</label><input type="checkbox" id="arrows" checked></div>
+        <div class="row"><label for="trail">15 s trail</label><input type="checkbox" id="trail" checked></div>
+        <div class="row"><label for="fpv_on">FPV view</label><input type="checkbox" id="fpv_on" checked></div>
+      </fieldset>
+      <fieldset>
+        <legend>Controls</legend>
+        <dl class="keys">
+          <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>pitch</dd>
+          <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>roll</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>yaw</dd>
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>throttle (ramps)</dd>
+          <dt><kbd>Space</kbd></dt><dd>throttle 0, unlocks</dd>
+          <dt><kbd>R</kbd> <kbd>P</kbd></dt><dd>reset, pause</dd>
+        </dl>
+        <div class="note">A mode 2 gamepad is picked up automatically. Thrust stays locked until the throttle has been at 0, like the real firmware.</div>
+      </fieldset>
+    </aside>
+    <section id="anim" class="box">
+      <canvas id="scene"></canvas>
+      <div id="label3d"></div>
+    </section>
+    <section id="right">
+      <div class="box"><canvas id="plot_canvas"></canvas></div>
+      <figure id="fpv_panel">
+        <figcaption id="fpv_title">FPV camera</figcaption>
+        <div class="box"><canvas id="fpv"></canvas></div>
+      </figure>
+    </section>
+  </main>
+  <footer id="status">loading the model...</footer>
+</div>
+<script id="drone-data" type="application/json">/*__DATA__*/</script>
+<script>/*__THREE__*/</script>
+<script>/*__ORBIT__*/</script>
+<script>/*__UTIL__*/</script>
+<script>/*__SCENE__*/</script>
+<script>/*__INPUT__*/</script>
+<script>/*__CORE__*/</script>
+<script>/*__PLOT__*/</script>
+<script>/*__MODEL__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

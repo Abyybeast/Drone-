@@ -1,0 +1,142 @@
+(footprint "SolderPad_Batt_J1"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Pad solder kabel baterai 1S, pengganti konektor (opsi C 2026-11-28). Dibuat oleh fix_solderpads.py")
+	(tags "solder pad wire")
+	(property "Reference" "J1"
+		(at 0 -5.45 0)
+		(layer "F.SilkS")
+		(uuid "a60d69cf-7654-4f35-ae62-3c719adfa75f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "BATT 1S"
+		(at 0 4.45 0)
+		(layer "F.Fab")
+		(uuid "94b3d789-1306-4b94-950f-104beebc7f63")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c10fa5cc-362a-4e93-b103-1fe13d23996c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "75a277a1-d2cf-4b25-84c7-c8da9a4da505")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "- (pad solder, tanpa konektor)"
+		(at 0 0 180)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ec713906-9c33-4240-9e08-be0fd74d758b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Catatan" "Pigtail baterai disolder; '+' = VBAT"
+		(at 0 0 180)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d909dac8-55bf-424e-b399-d3f18e05461c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(fp_rect
+		(start -1.675 3.35)
+		(end -0.4 -2.35)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "c45f6b44-4e4d-4108-a5ae-d090294f9673")
+	)
+	(fp_rect
+		(start 0.4 3.35)
+		(end 2.25 -2.35)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "e1e6b3a6-dcb5-49bc-a49e-c9a39a1de7c7")
+	)
+	(fp_rect
+		(start -1.575 3.25)
+		(end 2.15 -2.25)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "4c41cc45-6602-47ba-9324-ac840c2fac99")
+	)
+	(fp_text user "+"
+		(at -2.175 0.5 180)
+		(layer "F.SilkS")
+		(uuid "f1ad67d5-780e-42a2-8681-ace5a3820b54")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -1.0375 0.5)
+		(size 1.075 5.5)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.25)
+		(zone_connect 2)
+		(uuid "67ce0bff-a40c-4bc6-a6a2-b057b70c2efe")
+	)
+	(pad "2" smd roundrect
+		(at 1.325 0.5)
+		(size 1.65 5.5)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.25)
+		(zone_connect 2)
+		(uuid "a2ee24ad-8eec-42f1-850e-59b2c534cc80")
+	)
+	(embedded_fonts no)
+)

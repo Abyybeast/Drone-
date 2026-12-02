@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight simulator</title>
+<link rel="stylesheet" href="/static/css/figure.css">
+</head>
+<body>
+<div id="tampilan">
+  <header id="judul">
+    <b>Flight simulator</b>
+    <span>ESP32-S3 whoop FC, 65 mm · ESP-Drone firmware 9d5a4f8 · 6-DOF plant, RK4 at 1 kHz</span>
+  </header>
+  <nav id="toolbar">
+    <button id="jeda" title="pause or resume the simulation">❚❚ Pause</button>
+    <button id="reset" title="R">↺ Reset</button>
+    <label>Speed <select id="kecepatan"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label>
+    <span class="pisah"></span>
+    <label>Camera <select id="kamera"><option value="ikut">chase</option><option value="view3">view(3)</option><option value="orbit">orbit (drag)</option></select></label>
+    <span class="pisah"></span>
+    <button id="rekam">● Record</button>
+    <button id="ekspor" title="single HTML file that plays without a server">Export HTML</button>
+    <span class="pisah"></span>
+    <label>Demo <select id="demo"><option value="lepas_landas">takeoff</option><option value="hover">hover</option><option value="langkah_roll">20° roll step</option><option value="hembusan">gust</option><option value="imu_salah">stock IMU remap</option></select></label>
+    <button id="demo_putar">Play</button>
+  </nav>
+  <main id="isi">
+    <aside id="panel">
+      <fieldset>
+        <legend>Disturbances</legend>
+        <div class="baris"><select id="arah_hembusan" title="direction the gust blows toward, world frame"><option value="0">toward +x</option><option value="90">toward +y</option><option value="180">toward −x</option><option value="270">toward −y</option></select><button id="hembusan">Gust 3 m/s</button></div>
+        <div class="baris kiri"><button id="benturan_roll">Roll impulse</button><button id="benturan_pitch">Pitch impulse</button></div>
+        <div class="baris">Wind x, y (m/s) <span><input type="number" id="angin_x" step="0.5" min="-5" max="5"> <input type="number" id="angin_y" step="0.5" min="-5" max="5"></span></div>
+        <div class="baris">Turbulence σ (m/s) <input type="number" id="turbulensi" step="0.1" min="0" max="2"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Model</legend>
+        <div class="baris">Motors <select id="skala_motor"><option value="T/W 2.0">scaled to T/W 2.0</option><option value="placeholder">placeholder (T/W 1.07)</option></select></div>
+        <div class="baris">Weak motor <select id="motor_lemah"><option value="">none</option><option value="0">M1 at 90%</option><option value="1">M2 at 90%</option><option value="2">M3 at 90%</option><option value="3">M4 at 90%</option></select></div>
+        <div class="baris">Battery <select id="baterai"><option value="tetap">fixed 3.8 V</option><option value="menurun">draining, 300 mAh</option></select></div>
+        <div class="baris"><label for="kompensasi_baterai">Battery compensation</label><input type="checkbox" id="kompensasi_baterai"></div>
+        <div class="baris">IMU remap <select id="remap" title="U3 sits on the bottom side of the PCB"><option value="pcb">matches PCB</option><option value="bawaan">stock ESP-Drone</option></select></div>
+      </fieldset>
+      <fieldset>
+        <legend>Training</legend>
+        <div class="baris"><label for="bantuan_ketinggian">Altitude assist</label><input type="checkbox" id="bantuan_ketinggian"></div>
+        <div class="catatan">Holds z inside the simulator. ESP-Drone firmware has no such mode.</div>
+      </fieldset>
+      <fieldset>
+        <legend>Display</legend>
+        <div class="baris"><label for="hantu" title="attitude from the firmware's Mahony estimator">Estimated attitude (blue ghost)</label><input type="checkbox" id="hantu" checked></div>
+        <div class="baris"><label for="panah">Thrust arrow per motor</label><input type="checkbox" id="panah" checked></div>
+        <div class="baris"><label for="jejak">15 s trail</label><input type="checkbox" id="jejak" checked></div>
+        <div class="baris"><label for="fpv_toggle">FPV camera</label><input type="checkbox" id="fpv_toggle" checked></div>
+      </fieldset>
+      <fieldset>
+        <legend>Controls</legend>
+        <dl class="tombol">
+          <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>pitch</dd>
+          <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>roll</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>yaw</dd>
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>throttle (ramps)</dd>
+          <dt><kbd>Space</kbd></dt><dd>throttle 0, unlocks</dd>
+          <dt><kbd>R</kbd></dt><dd>reset</dd>
+        </dl>
+        <div class="catatan">A mode 2 gamepad is picked up automatically. Phone remote at <a href="/hp">/hp</a> (the server prints its IP address at startup).</div>
+      </fieldset>
+    </aside>
+    <section id="ax3d" class="kotak">
+      <canvas id="kanvas"></canvas>
+      <div id="label3d"></div>
+      <div id="replay_bar" hidden></div>
+    </section>
+    <section id="kanan">
+      <div class="kotak"><canvas id="graf"></canvas></div>
+      <figure id="fpv_panel">
+        <figcaption id="fpv_judul">FPV camera</figcaption>
+        <div class="kotak"><canvas id="fpv"></canvas></div>
+      </figure>
+    </section>
+  </main>
+  <footer id="hud">connecting to the simulator...</footer>
+</div>
+<script src="/static/vendor/three/three.min.js"></script>
+<script src="/static/vendor/three/OrbitControls.js"></script>
+<script src="/static/js/util.js"></script>
+<script src="/static/js/scene.js"></script>
+<script src="/static/js/hud.js"></script>
+<script src="/static/js/graf.js"></script>
+<script src="/static/js/input.js"></script>
+<script src="/static/js/replay.js"></script>
+<script src="/static/js/app_live.js"></script>
+</body>
+</html>

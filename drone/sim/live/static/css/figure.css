@@ -1,0 +1,87 @@
+/* Gaya jendela figure MATLAB: abu-abu terang, sumbu putih, kontrol uicontrol, baris status di bawah.
+ * Dipakai viewer.html (lewat <link>) dan replay_template.html (disisipkan oleh ekspor.py). */
+:root {
+  --win: #f0f0f0; --panel: #fafafa; --garis: #c8c8c8; --teks: #1f1f1f; --redup: #5f5f5f;
+  --biru: #0072bd; --warn: #b35c00; --bad: #c00000;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--win); color: var(--teks);
+  font: 12px/1.35 "Segoe UI", system-ui, Arial, sans-serif; }
+
+#tampilan { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--win); }
+
+#judul { display: flex; align-items: baseline; gap: 12px; padding: 5px 10px 4px; border-bottom: 1px solid var(--garis); background: #fff; }
+#judul b { font-size: 13px; font-weight: 600; }
+#judul span { color: var(--redup); }
+#judul #info { margin-left: auto; }
+
+#toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 8px; border-bottom: 1px solid var(--garis); background: #f7f7f7; }
+#toolbar label { display: inline-flex; align-items: center; gap: 4px; }
+#toolbar .pisah { width: 1px; height: 20px; background: var(--garis); margin: 0 4px; }
+
+button, select, input[type=number] { font: inherit; color: var(--teks); height: 22px; border: 1px solid #adadad; border-radius: 3px; }
+button { padding: 0 9px; background: linear-gradient(#fdfdfd, #e8e8e8); cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--biru); background: linear-gradient(#f5fafd, #e0edf7); }
+button:active, button.aktif { background: #cde2f3; border-color: var(--biru); }
+select { padding: 0 2px; background: #fff; }
+input[type=number] { width: 54px; padding: 0 4px; background: #fff; }
+input[type=checkbox] { margin: 0; accent-color: var(--biru); }
+input[type=range] { accent-color: var(--biru); }
+
+#isi { display: grid; grid-template-columns: 236px minmax(0, 1fr) 360px; gap: 6px; padding: 6px; min-height: 0; }
+#isi.tanpa_panel { grid-template-columns: minmax(0, 1fr) 380px; }
+
+.kotak { position: relative; background: #fff; border: 1px solid var(--garis); min-height: 0; overflow: hidden; }
+.kotak > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+#label3d { position: absolute; inset: 0; pointer-events: none; font: 11px Helvetica, Arial, sans-serif; color: #262626; }
+#label3d span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+#label3d .nama { font-size: 12px; }
+
+#kanan { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
+#kanan.tanpa_fpv { grid-template-rows: minmax(0, 1fr); }
+#fpv_panel { margin: 0; background: #fff; border: 1px solid var(--garis); }
+#fpv_panel figcaption { padding: 3px 6px; font: bold 10px Helvetica, Arial, sans-serif; color: #262626; border-bottom: 1px solid #e6e6e6; }
+#fpv_panel .kotak { border: 0; aspect-ratio: 4 / 3; }
+
+#panel { overflow: auto; min-height: 0; }
+fieldset { margin: 0 0 6px; padding: 2px 8px 6px; border: 1px solid var(--garis); border-radius: 2px; background: var(--panel); }
+legend { padding: 0 4px; font-weight: 600; }
+.baris { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
+.baris.kiri { justify-content: flex-start; flex-wrap: wrap; }
+.catatan { color: var(--redup); font-size: 11px; }
+dl.tombol { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 4px 0; }
+dl.tombol dt { text-align: right; }
+dl.tombol dd { margin: 0; color: var(--redup); }
+kbd { font: 11px Consolas, monospace; padding: 0 3px; border: 1px solid #bdbdbd; border-bottom-width: 2px; border-radius: 3px; background: #fff; }
+a { color: var(--biru); }
+
+#replay_bar { display: flex; align-items: center; gap: 6px; }
+#replay_bar input[type=range] { width: 280px; }
+#replay_bar span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#ax3d #replay_bar { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 4px 8px; background: rgba(247, 247, 247, 0.95); border: 1px solid var(--garis); }
+#ax3d #replay_bar input[type=range] { flex: 1; width: auto; }
+[hidden] { display: none !important; }
+
+#hud { display: flex; align-items: center; gap: 14px; min-height: 23px; padding: 3px 10px; border-top: 1px solid var(--garis);
+  background: var(--win); white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+#hud b { font-weight: 600; }
+#hud .warn { color: var(--warn); }
+#hud .bad { color: var(--bad); }
+#hud i { font-style: normal; color: var(--biru); }
+#hud small { margin-left: auto; color: var(--redup); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 1000px) {
+  html, body { overflow: auto; height: auto; }
+  #tampilan { position: static; display: block; }
+  #judul span:not(#info) { display: none; }
+  #isi, #isi.tanpa_panel { display: flex; flex-direction: column; }
+  #ax3d { height: 58vh; order: 1; }
+  #kanan { order: 2; grid-template-rows: 280px auto; }
+  #kanan.tanpa_fpv { grid-template-rows: 280px; }
+  #fpv_panel { max-width: 420px; }
+  #panel { order: 3; overflow: visible; }
+  #replay_bar input[type=range] { width: 140px; }
+  #hud { flex-wrap: wrap; white-space: normal; row-gap: 2px; }
+  #hud small { margin-left: 0; }
+}

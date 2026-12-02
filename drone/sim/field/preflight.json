@@ -1,0 +1,506 @@
+{
+ "A": {
+  "variant": {
+   "id": "A",
+   "name": "As designed: FC + FPV camera (BETAFPV H01) + 300 mAh 1S",
+   "withCamera": true,
+   "remap": "pcb"
+  },
+  "mass_g": 31.87,
+  "v_ocv_min_hover": 3.852557923187851,
+  "counts": {
+   "ok": 10,
+   "marginal": 2,
+   "fail": 0,
+   "not checked": 1
+  },
+  "findings": [
+   {
+    "id": "B1",
+    "subsystem": "Board",
+    "check": "DRC errors and unconnected pads",
+    "value": "0 errors, 0 unconnected, 5 silk warnings",
+    "limit": "0 / 0",
+    "limit_source": "kicad-cli pcb drc --schematic-parity",
+    "evidence": "DRC.rpt (2026-11-29)",
+    "verdict": "ok",
+    "consequence": "Board powers up and arms."
+   },
+   {
+    "id": "B2",
+    "subsystem": "Board",
+    "check": "Battery voltage range against TPS63001 input range",
+    "value": "3.0 .. 4.2 V (1S LiPo, project OCV table)",
+    "limit": "1.8 .. 5.5 V",
+    "limit_source": "datasheet: TI TPS63001 SLVS520C",
+    "evidence": "drone_fc.kicad_sch U2, CLAUDE.md (U2)",
+    "verdict": "ok",
+    "consequence": "3.3 V rail stays up over the whole battery range."
+   },
+   {
+    "id": "B3",
+    "subsystem": "Board",
+    "check": "Pinout of U1, U2, U3 and discretes against data sheets; ERC",
+    "value": "274 pads match design.py, ERC 0",
+    "limit": "all match",
+    "limit_source": "datasheets listed in CLAUDE.md TODO 11",
+    "evidence": "CLAUDE.md TODO 11 (verified 2026-11-29)",
+    "verdict": "ok",
+    "consequence": "MCU, IMU and motor drivers work."
+   },
+   {
+    "id": "B4",
+    "subsystem": "Board",
+    "check": "VBAT drop from J1 to the motors at 4 x 1.5 A + 0.5 A",
+    "value": "max 46 mV (M4, Q5)",
+    "limit": "small against the 0.22 ohm battery + path",
+    "limit_source": "derived: generator/power_solve.py",
+    "evidence": "CLAUDE.md TODO 4, fix_power.py",
+    "verdict": "ok",
+    "consequence": "No extra sag beyond the battery model."
+   },
+   {
+    "id": "B5",
+    "subsystem": "Board",
+    "check": "AO3400A drain current against motor current at full throttle (4.2 V)",
+    "value": "0.62 A per motor (model, placeholder motor data)",
+    "limit": "5.7 A continuous at 25 C",
+    "limit_source": "datasheet: Alpha & Omega AO3400A",
+    "evidence": "Q1..Q4, BOM_drone_fc.csv",
+    "verdict": "ok",
+    "consequence": "Drivers do not limit thrust."
+   },
+   {
+    "id": "M1",
+    "subsystem": "Mechanical",
+    "check": "Take-off mass",
+    "value": "31.9 g",
+    "limit": "-",
+    "limit_source": "CAD masses (frame, tray, mount) + BOM",
+    "evidence": "sim/web/data/drone_data.json; placeholders: m_battery, m_motor, m_prop, m_fc, m_wires, m_screws",
+    "verdict": "ok",
+    "consequence": "Used as the plant mass."
+   },
+   {
+    "id": "M2",
+    "subsystem": "Mechanical",
+    "check": "Prop, frame, camera and antenna clearances",
+    "value": "7 of 7 checks OK",
+    "limit": "no overlap",
+    "limit_source": "CAD: 3d/render.ps1",
+    "evidence": "CLAUDE.md TODO 9",
+    "verdict": "ok",
+    "consequence": "No prop strike at spin-up."
+   },
+   {
+    "id": "P1",
+    "subsystem": "Propulsion",
+    "check": "Hover duty against the firmware duty cap (MAX_THRUST 60000)",
+    "value": "0.819 at 4.2 V (about 88 % throttle), 0.965 at 3.7 V; T/W 1.07 at 3.7 V",
+    "limit": "0.914",
+    "limit_source": "firmware: ESP-Drone 9d5a4f8 power_distribution, MAX_THRUST",
+    "evidence": "kv, ct, r_motor, prop 31 mm: placeholder (drone_data.json); sim/hasil/laporan.md check_hover",
+    "verdict": "marginal",
+    "consequence": "Lifts off on a fresh battery; below 3.85 V open-circuit (about 57 % charge) full throttle can no longer hold height and it sinks."
+   },
+   {
+    "id": "P2",
+    "subsystem": "Propulsion",
+    "check": "Hover current and flight time (80 % of 300 mAh)",
+    "value": "2.27 A, ~6.3 min",
+    "limit": "-",
+    "limit_source": "derived: hover trim at 3.7 V",
+    "evidence": "drone_data.json capacity_mah, usable_fraction",
+    "verdict": "ok",
+    "consequence": "Battery drains in real time during the run."
+   },
+   {
+    "id": "P3",
+    "subsystem": "Propulsion",
+    "check": "Battery C-rating and internal resistance",
+    "value": "no part number in BOM",
+    "limit": "peak current ~2.5 A",
+    "limit_source": "no data: battery data sheet",
+    "evidence": "BOM_drone_fc.csv (battery not listed)",
+    "verdict": "not checked",
+    "consequence": "Sag uses the placeholder r_int 0.15 ohm; no brownout modelled."
+   },
+   {
+    "id": "F1",
+    "subsystem": "Firmware",
+    "check": "IMU axes (U3 on the bottom side) against the firmware remap",
+    "value": "Y and Z signs flipped in step 2.4 (README plan)",
+    "limit": "remap that matches the board",
+    "limit_source": "board: U3 side B, sim check_imu_orientasi",
+    "evidence": "drone_fc.kicad_pcb U3; README section Firmware; firmware not written yet",
+    "verdict": "ok",
+    "consequence": "Attitude control works (fix still has to be made in firmware)."
+   },
+   {
+    "id": "F2",
+    "subsystem": "Firmware",
+    "check": "Roll/pitch loop phase margin with firmware PID gains",
+    "value": "14 deg roll, 15 deg pitch",
+    "limit": "45 deg (common target)",
+    "limit_source": "derived: sim/run_checks.py check_margin",
+    "evidence": "sim/hasil/laporan.md (motor time constant placeholder ~66 ms)",
+    "verdict": "marginal",
+    "consequence": "Visible wobble after quick stick moves; comes from the firmware translation, nothing added."
+   },
+   {
+    "id": "F3",
+    "subsystem": "Firmware",
+    "check": "Flight modes available on this board",
+    "value": "angle (stabilize) only",
+    "limit": "-",
+    "limit_source": "firmware: ESP-Drone; no barometer or ToF on the board",
+    "evidence": "design.py (no MS5611/VL53L1X)",
+    "verdict": "ok",
+    "consequence": "You hold height yourself with the throttle; no altitude hold."
+   }
+  ],
+  "not_checked": [
+   "Motor and propeller thrust table: placeholder (kv 19000, ct 0.12), not measured; fill sim/data/ukur_motor.csv",
+   "Battery C-rating, real internal resistance and brownout of the ESP32-S3",
+   "Frame vibration modes and motor noise into the IMU (needs a 3D / vibration study)",
+   "Crash impact limit of the frame (any hard hit ends the run)",
+   "WiFi link latency between the phone app and the drone"
+  ]
+ },
+ "B": {
+  "variant": {
+   "id": "B",
+   "name": "Without the FPV camera and its mount",
+   "withCamera": false,
+   "remap": "pcb"
+  },
+  "mass_g": 27.4,
+  "v_ocv_min_hover": 3.4806897623246194,
+  "counts": {
+   "ok": 10,
+   "marginal": 2,
+   "fail": 0,
+   "not checked": 1
+  },
+  "findings": [
+   {
+    "id": "B1",
+    "subsystem": "Board",
+    "check": "DRC errors and unconnected pads",
+    "value": "0 errors, 0 unconnected, 5 silk warnings",
+    "limit": "0 / 0",
+    "limit_source": "kicad-cli pcb drc --schematic-parity",
+    "evidence": "DRC.rpt (2026-11-29)",
+    "verdict": "ok",
+    "consequence": "Board powers up and arms."
+   },
+   {
+    "id": "B2",
+    "subsystem": "Board",
+    "check": "Battery voltage range against TPS63001 input range",
+    "value": "3.0 .. 4.2 V (1S LiPo, project OCV table)",
+    "limit": "1.8 .. 5.5 V",
+    "limit_source": "datasheet: TI TPS63001 SLVS520C",
+    "evidence": "drone_fc.kicad_sch U2, CLAUDE.md (U2)",
+    "verdict": "ok",
+    "consequence": "3.3 V rail stays up over the whole battery range."
+   },
+   {
+    "id": "B3",
+    "subsystem": "Board",
+    "check": "Pinout of U1, U2, U3 and discretes against data sheets; ERC",
+    "value": "274 pads match design.py, ERC 0",
+    "limit": "all match",
+    "limit_source": "datasheets listed in CLAUDE.md TODO 11",
+    "evidence": "CLAUDE.md TODO 11 (verified 2026-11-29)",
+    "verdict": "ok",
+    "consequence": "MCU, IMU and motor drivers work."
+   },
+   {
+    "id": "B4",
+    "subsystem": "Board",
+    "check": "VBAT drop from J1 to the motors at 4 x 1.5 A + 0.5 A",
+    "value": "max 46 mV (M4, Q5)",
+    "limit": "small against the 0.22 ohm battery + path",
+    "limit_source": "derived: generator/power_solve.py",
+    "evidence": "CLAUDE.md TODO 4, fix_power.py",
+    "verdict": "ok",
+    "consequence": "No extra sag beyond the battery model."
+   },
+   {
+    "id": "B5",
+    "subsystem": "Board",
+    "check": "AO3400A drain current against motor current at full throttle (4.2 V)",
+    "value": "0.62 A per motor (model, placeholder motor data)",
+    "limit": "5.7 A continuous at 25 C",
+    "limit_source": "datasheet: Alpha & Omega AO3400A",
+    "evidence": "Q1..Q4, BOM_drone_fc.csv",
+    "verdict": "ok",
+    "consequence": "Drivers do not limit thrust."
+   },
+   {
+    "id": "M1",
+    "subsystem": "Mechanical",
+    "check": "Take-off mass",
+    "value": "27.4 g",
+    "limit": "-",
+    "limit_source": "CAD masses (frame, tray, mount) + BOM",
+    "evidence": "sim/web/data/drone_data.json; placeholders: m_battery, m_motor, m_prop, m_fc, m_wires, m_screws",
+    "verdict": "ok",
+    "consequence": "Used as the plant mass."
+   },
+   {
+    "id": "M2",
+    "subsystem": "Mechanical",
+    "check": "Prop, frame, camera and antenna clearances",
+    "value": "7 of 7 checks OK",
+    "limit": "no overlap",
+    "limit_source": "CAD: 3d/render.ps1",
+    "evidence": "CLAUDE.md TODO 9",
+    "verdict": "ok",
+    "consequence": "No prop strike at spin-up."
+   },
+   {
+    "id": "P1",
+    "subsystem": "Propulsion",
+    "check": "Hover duty against the firmware duty cap (MAX_THRUST 60000)",
+    "value": "0.724 at 4.2 V (about 79 % throttle), 0.845 at 3.7 V; T/W 1.25 at 3.7 V",
+    "limit": "0.914",
+    "limit_source": "firmware: ESP-Drone 9d5a4f8 power_distribution, MAX_THRUST",
+    "evidence": "kv, ct, r_motor, prop 31 mm: placeholder (drone_data.json); sim/hasil/laporan.md check_hover",
+    "verdict": "marginal",
+    "consequence": "Lifts off on a fresh battery; below 3.48 V open-circuit (about 6 % charge) full throttle can no longer hold height and it sinks."
+   },
+   {
+    "id": "P2",
+    "subsystem": "Propulsion",
+    "check": "Hover current and flight time (80 % of 300 mAh)",
+    "value": "1.81 A, ~7.9 min",
+    "limit": "-",
+    "limit_source": "derived: hover trim at 3.7 V",
+    "evidence": "drone_data.json capacity_mah, usable_fraction",
+    "verdict": "ok",
+    "consequence": "Battery drains in real time during the run."
+   },
+   {
+    "id": "P3",
+    "subsystem": "Propulsion",
+    "check": "Battery C-rating and internal resistance",
+    "value": "no part number in BOM",
+    "limit": "peak current ~2.5 A",
+    "limit_source": "no data: battery data sheet",
+    "evidence": "BOM_drone_fc.csv (battery not listed)",
+    "verdict": "not checked",
+    "consequence": "Sag uses the placeholder r_int 0.15 ohm; no brownout modelled."
+   },
+   {
+    "id": "F1",
+    "subsystem": "Firmware",
+    "check": "IMU axes (U3 on the bottom side) against the firmware remap",
+    "value": "Y and Z signs flipped in step 2.4 (README plan)",
+    "limit": "remap that matches the board",
+    "limit_source": "board: U3 side B, sim check_imu_orientasi",
+    "evidence": "drone_fc.kicad_pcb U3; README section Firmware; firmware not written yet",
+    "verdict": "ok",
+    "consequence": "Attitude control works (fix still has to be made in firmware)."
+   },
+   {
+    "id": "F2",
+    "subsystem": "Firmware",
+    "check": "Roll/pitch loop phase margin with firmware PID gains",
+    "value": "14 deg roll, 15 deg pitch",
+    "limit": "45 deg (common target)",
+    "limit_source": "derived: sim/run_checks.py check_margin",
+    "evidence": "sim/hasil/laporan.md (motor time constant placeholder ~66 ms)",
+    "verdict": "marginal",
+    "consequence": "Visible wobble after quick stick moves; comes from the firmware translation, nothing added."
+   },
+   {
+    "id": "F3",
+    "subsystem": "Firmware",
+    "check": "Flight modes available on this board",
+    "value": "angle (stabilize) only",
+    "limit": "-",
+    "limit_source": "firmware: ESP-Drone; no barometer or ToF on the board",
+    "evidence": "design.py (no MS5611/VL53L1X)",
+    "verdict": "ok",
+    "consequence": "You hold height yourself with the throttle; no altitude hold."
+   }
+  ],
+  "not_checked": [
+   "Motor and propeller thrust table: placeholder (kv 19000, ct 0.12), not measured; fill sim/data/ukur_motor.csv",
+   "Battery C-rating, real internal resistance and brownout of the ESP32-S3",
+   "Frame vibration modes and motor noise into the IMU (needs a 3D / vibration study)",
+   "Crash impact limit of the frame (any hard hit ends the run)",
+   "WiFi link latency between the phone app and the drone"
+  ]
+ },
+ "C": {
+  "variant": {
+   "id": "C",
+   "name": "Stock ESP-Drone IMU axes (README step 2.4 change not made)",
+   "withCamera": true,
+   "remap": "stock"
+  },
+  "mass_g": 31.87,
+  "v_ocv_min_hover": 3.852557923187851,
+  "counts": {
+   "ok": 9,
+   "marginal": 2,
+   "fail": 1,
+   "not checked": 1
+  },
+  "findings": [
+   {
+    "id": "B1",
+    "subsystem": "Board",
+    "check": "DRC errors and unconnected pads",
+    "value": "0 errors, 0 unconnected, 5 silk warnings",
+    "limit": "0 / 0",
+    "limit_source": "kicad-cli pcb drc --schematic-parity",
+    "evidence": "DRC.rpt (2026-11-29)",
+    "verdict": "ok",
+    "consequence": "Board powers up and arms."
+   },
+   {
+    "id": "B2",
+    "subsystem": "Board",
+    "check": "Battery voltage range against TPS63001 input range",
+    "value": "3.0 .. 4.2 V (1S LiPo, project OCV table)",
+    "limit": "1.8 .. 5.5 V",
+    "limit_source": "datasheet: TI TPS63001 SLVS520C",
+    "evidence": "drone_fc.kicad_sch U2, CLAUDE.md (U2)",
+    "verdict": "ok",
+    "consequence": "3.3 V rail stays up over the whole battery range."
+   },
+   {
+    "id": "B3",
+    "subsystem": "Board",
+    "check": "Pinout of U1, U2, U3 and discretes against data sheets; ERC",
+    "value": "274 pads match design.py, ERC 0",
+    "limit": "all match",
+    "limit_source": "datasheets listed in CLAUDE.md TODO 11",
+    "evidence": "CLAUDE.md TODO 11 (verified 2026-11-29)",
+    "verdict": "ok",
+    "consequence": "MCU, IMU and motor drivers work."
+   },
+   {
+    "id": "B4",
+    "subsystem": "Board",
+    "check": "VBAT drop from J1 to the motors at 4 x 1.5 A + 0.5 A",
+    "value": "max 46 mV (M4, Q5)",
+    "limit": "small against the 0.22 ohm battery + path",
+    "limit_source": "derived: generator/power_solve.py",
+    "evidence": "CLAUDE.md TODO 4, fix_power.py",
+    "verdict": "ok",
+    "consequence": "No extra sag beyond the battery model."
+   },
+   {
+    "id": "B5",
+    "subsystem": "Board",
+    "check": "AO3400A drain current against motor current at full throttle (4.2 V)",
+    "value": "0.62 A per motor (model, placeholder motor data)",
+    "limit": "5.7 A continuous at 25 C",
+    "limit_source": "datasheet: Alpha & Omega AO3400A",
+    "evidence": "Q1..Q4, BOM_drone_fc.csv",
+    "verdict": "ok",
+    "consequence": "Drivers do not limit thrust."
+   },
+   {
+    "id": "M1",
+    "subsystem": "Mechanical",
+    "check": "Take-off mass",
+    "value": "31.9 g",
+    "limit": "-",
+    "limit_source": "CAD masses (frame, tray, mount) + BOM",
+    "evidence": "sim/web/data/drone_data.json; placeholders: m_battery, m_motor, m_prop, m_fc, m_wires, m_screws",
+    "verdict": "ok",
+    "consequence": "Used as the plant mass."
+   },
+   {
+    "id": "M2",
+    "subsystem": "Mechanical",
+    "check": "Prop, frame, camera and antenna clearances",
+    "value": "7 of 7 checks OK",
+    "limit": "no overlap",
+    "limit_source": "CAD: 3d/render.ps1",
+    "evidence": "CLAUDE.md TODO 9",
+    "verdict": "ok",
+    "consequence": "No prop strike at spin-up."
+   },
+   {
+    "id": "P1",
+    "subsystem": "Propulsion",
+    "check": "Hover duty against the firmware duty cap (MAX_THRUST 60000)",
+    "value": "0.819 at 4.2 V (about 88 % throttle), 0.965 at 3.7 V; T/W 1.07 at 3.7 V",
+    "limit": "0.914",
+    "limit_source": "firmware: ESP-Drone 9d5a4f8 power_distribution, MAX_THRUST",
+    "evidence": "kv, ct, r_motor, prop 31 mm: placeholder (drone_data.json); sim/hasil/laporan.md check_hover",
+    "verdict": "marginal",
+    "consequence": "Lifts off on a fresh battery; below 3.85 V open-circuit (about 57 % charge) full throttle can no longer hold height and it sinks."
+   },
+   {
+    "id": "P2",
+    "subsystem": "Propulsion",
+    "check": "Hover current and flight time (80 % of 300 mAh)",
+    "value": "2.27 A, ~6.3 min",
+    "limit": "-",
+    "limit_source": "derived: hover trim at 3.7 V",
+    "evidence": "drone_data.json capacity_mah, usable_fraction",
+    "verdict": "ok",
+    "consequence": "Battery drains in real time during the run."
+   },
+   {
+    "id": "P3",
+    "subsystem": "Propulsion",
+    "check": "Battery C-rating and internal resistance",
+    "value": "no part number in BOM",
+    "limit": "peak current ~2.5 A",
+    "limit_source": "no data: battery data sheet",
+    "evidence": "BOM_drone_fc.csv (battery not listed)",
+    "verdict": "not checked",
+    "consequence": "Sag uses the placeholder r_int 0.15 ohm; no brownout modelled."
+   },
+   {
+    "id": "F1",
+    "subsystem": "Firmware",
+    "check": "IMU axes (U3 on the bottom side) against the firmware remap",
+    "value": "stock ESP-Drone signs",
+    "limit": "remap that matches the board",
+    "limit_source": "board: U3 side B, sim check_imu_orientasi",
+    "evidence": "drone_fc.kicad_pcb U3; README section Firmware; firmware not written yet",
+    "verdict": "fail",
+    "consequence": "Control acts the wrong way: diverges as soon as it takes off."
+   },
+   {
+    "id": "F2",
+    "subsystem": "Firmware",
+    "check": "Roll/pitch loop phase margin with firmware PID gains",
+    "value": "14 deg roll, 15 deg pitch",
+    "limit": "45 deg (common target)",
+    "limit_source": "derived: sim/run_checks.py check_margin",
+    "evidence": "sim/hasil/laporan.md (motor time constant placeholder ~66 ms)",
+    "verdict": "marginal",
+    "consequence": "Visible wobble after quick stick moves; comes from the firmware translation, nothing added."
+   },
+   {
+    "id": "F3",
+    "subsystem": "Firmware",
+    "check": "Flight modes available on this board",
+    "value": "angle (stabilize) only",
+    "limit": "-",
+    "limit_source": "firmware: ESP-Drone; no barometer or ToF on the board",
+    "evidence": "design.py (no MS5611/VL53L1X)",
+    "verdict": "ok",
+    "consequence": "You hold height yourself with the throttle; no altitude hold."
+   }
+  ],
+  "not_checked": [
+   "Motor and propeller thrust table: placeholder (kv 19000, ct 0.12), not measured; fill sim/data/ukur_motor.csv",
+   "Battery C-rating, real internal resistance and brownout of the ESP32-S3",
+   "Frame vibration modes and motor noise into the IMU (needs a 3D / vibration study)",
+   "Crash impact limit of the frame (any hard hit ends the run)",
+   "WiFi link latency between the phone app and the drone"
+  ]
+ }
+}
